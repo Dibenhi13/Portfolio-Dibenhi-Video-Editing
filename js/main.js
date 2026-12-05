@@ -2,8 +2,8 @@
 /* =========================================
    DIBENHI GARZA — PORTFOLIO
    Main JavaScript
-   Navigation / Filters / Hover to Play
-   Inline Video / Social Media Metrics
+   Hybrid Video Gallery / Hover to Play
+   Navigation / Filters / Social Metrics
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -47,12 +47,78 @@ document.addEventListener("DOMContentLoaded", () => {
     let showreelVisible = false;
     let manuallyPaused = false;
     let playbackRequested = false;
+    let showreelFailed = false;
+
+    let previewObserver = null;
 
     const projectSources = new WeakMap();
 
 
     /* =====================================
-       03. TRANSPARENT NAVBAR
+       03. HELPER FUNCTIONS
+    ===================================== */
+
+    function emitEvent(name, detail) {
+
+        document.dispatchEvent(
+            new CustomEvent(name, { detail })
+        );
+
+    }
+
+
+    function isProjectVisible(card) {
+
+        return (
+            card.isConnected &&
+            !card.closest("[hidden]")
+        );
+
+    }
+
+
+    function safeURL(value) {
+
+        if (!value || !value.trim()) return null;
+
+        try {
+
+            const url = new URL(
+                value.trim(),
+                document.baseURI
+            );
+
+            if (
+                !["http:", "https:"].includes(url.protocol)
+            ) {
+
+                return null;
+
+            }
+
+            return url;
+
+        } catch {
+
+            return null;
+
+        }
+
+    }
+
+
+    function isDomain(hostname, domain) {
+
+        return (
+            hostname === domain ||
+            hostname.endsWith(`.${domain}`)
+        );
+
+    }
+
+
+    /* =====================================
+       04. TRANSPARENT NAVBAR
     ===================================== */
 
     function updateNavbar() {
@@ -62,11 +128,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const heroBottom =
             heroSection.getBoundingClientRect().bottom;
 
-        const headerHeight = header.offsetHeight;
-
         header.classList.toggle(
             "scrolled",
-            heroBottom <= headerHeight + 10
+            heroBottom <= header.offsetHeight + 10
         );
 
     }
@@ -83,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       04. MOBILE MENU
+       05. MOBILE MENU
     ===================================== */
 
     function setMenu(isOpen) {
@@ -91,7 +155,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!menuToggle || !navLinks) return;
 
         menuToggle.classList.toggle("active", isOpen);
-
         navLinks.classList.toggle("active", isOpen);
 
         header?.classList.toggle("menu-open", isOpen);
@@ -144,22 +207,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        document.addEventListener("keydown", event => {
-
-            if (
-                event.key === "Escape" &&
-                navLinks.classList.contains("active")
-            ) {
-
-                setMenu(false);
-
-                menuToggle.focus();
-
-            }
-
-        });
-
-
         window.addEventListener("resize", () => {
 
             if (window.innerWidth >= 768) {
@@ -174,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       05. SHOWREEL CONTROLS
+       06. SHOWREEL CONTROLS
     ===================================== */
 
     function updatePlaybackButton() {
@@ -217,12 +264,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       06. SHOWREEL PLAYBACK
+       07. SHOWREEL PLAYBACK
     ===================================== */
 
     function playShowreel() {
 
-        if (!showreel) return;
+        if (!showreel || showreelFailed) return;
 
         if (manuallyPaused) return;
 
@@ -236,6 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
             motionPreference.matches &&
             !playbackRequested
         ) return;
+
 
         showreel.play().catch(() => {
 
@@ -258,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       07. INITIALIZE SHOWREEL
+       08. INITIALIZE SHOWREEL
     ===================================== */
 
     if (showreel) {
@@ -299,7 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        /* Playback toggle */
+        /* Play / Pause toggle */
 
         playbackToggle?.addEventListener("click", () => {
 
@@ -308,14 +356,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 manuallyPaused = false;
                 playbackRequested = true;
 
-                stopActiveProject();
                 stopActivePreview();
+                stopActiveProject();
 
-                showreel.play().catch(() => {
-
-                    updatePlaybackButton();
-
-                });
+                playShowreel();
 
             } else {
 
@@ -371,9 +415,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        /* Showreel errors */
+        /* Loading errors */
 
         function handleShowreelError() {
+
+            showreelFailed = true;
 
             console.warn(
                 "Showreel could not be loaded. Check the file path."
@@ -393,6 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
+
         showreel.addEventListener(
             "error",
             handleShowreelError
@@ -407,6 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+
         updatePlaybackButton();
 
         updateSoundButton();
@@ -415,26 +463,89 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       08. VIDEO SOURCE DETECTION
+       09. PLATFORM DETECTION
     ===================================== */
 
-    function getVideoSource(url) {
+    function getPlatform(url) {
 
-        const parsedURL = new URL(
-            url,
-            document.baseURI
-        );
+        const hostname = url.hostname.toLowerCase();
 
-        const hostname = parsedURL.hostname;
-        const pathname = parsedURL.pathname;
+        if (isDomain(hostname, "instagram.com")) {
+
+            return "instagram";
+
+        }
 
         if (
-            !["http:", "https:"].includes(
-                parsedURL.protocol
-            )
+            isDomain(hostname, "youtube.com") ||
+            isDomain(hostname, "youtube-nocookie.com") ||
+            hostname === "youtu.be"
         ) {
 
-            throw new Error("Invalid video URL");
+            return "youtube";
+
+        }
+
+        if (isDomain(hostname, "vimeo.com")) {
+
+            return "vimeo";
+
+        }
+
+        if (isDomain(hostname, "tiktok.com")) {
+
+            return "tiktok";
+
+        }
+
+        if (
+            isDomain(hostname, "facebook.com") ||
+            hostname === "fb.watch"
+        ) {
+
+            return "facebook";
+
+        }
+
+        if (isDomain(hostname, "linkedin.com")) {
+
+            return "linkedin";
+
+        }
+
+        return "external";
+
+    }
+
+
+    /* =====================================
+       10. VIDEO SOURCE DETECTION
+    ===================================== */
+
+    function getVideoSource(value) {
+
+        const url = safeURL(value);
+
+        if (!url) return null;
+
+        const pathname = url.pathname;
+
+        const platform = getPlatform(url);
+
+
+        /* =================================
+           DIRECT VIDEO FILES
+        ================================= */
+
+        if (/\.(mp4|webm|ogv|ogg|m4v)$/i.test(pathname)) {
+
+            return {
+
+                type: "local",
+
+                src: url.href
+
+            };
 
         }
 
@@ -443,10 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
            INSTAGRAM
         ================================= */
 
-        if (
-            hostname === "instagram.com" ||
-            hostname.endsWith(".instagram.com")
-        ) {
+        if (platform === "instagram") {
 
             const match = pathname.match(
                 /\/(reel|reels|p|tv)\/([a-zA-Z0-9_-]+)/
@@ -470,7 +578,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     preview: embedURL,
 
-                    original: parsedURL.href
+                    original: url.href
 
                 };
 
@@ -483,35 +591,25 @@ document.addEventListener("DOMContentLoaded", () => {
            YOUTUBE & YOUTUBE SHORTS
         ================================= */
 
-        if (
-            hostname === "youtube.com" ||
-            hostname.endsWith(".youtube.com") ||
-            hostname === "youtu.be" ||
-            hostname === "www.youtube-nocookie.com"
-        ) {
+        if (platform === "youtube") {
 
-            let videoID;
+            let videoID = null;
 
-            if (hostname === "youtu.be") {
+            if (url.hostname === "youtu.be") {
 
                 videoID = pathname.split("/")[1];
 
-            } else if (pathname.includes("/shorts/")) {
+            } else if (
+                pathname.startsWith("/shorts/") ||
+                pathname.startsWith("/embed/") ||
+                pathname.startsWith("/live/")
+            ) {
 
-                videoID = pathname
-                    .split("/shorts/")[1]
-                    .split("/")[0];
-
-            } else if (pathname.includes("/embed/")) {
-
-                videoID = pathname
-                    .split("/embed/")[1]
-                    .split("/")[0];
+                videoID = pathname.split("/")[2];
 
             } else {
 
-                videoID =
-                    parsedURL.searchParams.get("v");
+                videoID = url.searchParams.get("v");
 
             }
 
@@ -524,17 +622,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 const embedURL =
                     `https://www.youtube-nocookie.com/embed/${videoID}`;
 
+                const parameters =
+                    "rel=0&fs=0&playsinline=1";
+
                 return {
 
                     type: "youtube",
 
                     src:
-                        `${embedURL}?autoplay=1&rel=0&fs=0&playsinline=1`,
+                        `${embedURL}?autoplay=1&${parameters}`,
 
                     preview:
-                        `${embedURL}?autoplay=0&rel=0&fs=0&playsinline=1`,
+                        `${embedURL}?autoplay=0&${parameters}`,
 
-                    original: parsedURL.href
+                    original: url.href
 
                 };
 
@@ -547,16 +648,13 @@ document.addEventListener("DOMContentLoaded", () => {
            VIMEO
         ================================= */
 
-        if (
-            hostname === "vimeo.com" ||
-            hostname.endsWith(".vimeo.com")
-        ) {
+        if (platform === "vimeo") {
 
-            const pathParts =
+            const parts =
                 pathname.split("/").filter(Boolean);
 
             const videoID =
-                pathParts.find(part => /^\d+$/.test(part));
+                parts.find(part => /^\d+$/.test(part));
 
             if (videoID) {
 
@@ -574,11 +672,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     "1"
                 );
 
+
+                /* Preserve private video hash */
+
                 const possibleHash =
-                    pathParts[pathParts.indexOf(videoID) + 1];
+                    parts[parts.indexOf(videoID) + 1];
 
                 const privateHash =
-                    parsedURL.searchParams.get("h") ||
+                    url.searchParams.get("h") ||
                     (
                         possibleHash &&
                         /^[a-f0-9]+$/i.test(possibleHash)
@@ -595,11 +696,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 }
 
-                embedURL.searchParams.set("autoplay", "0");
+
+                embedURL.searchParams.set(
+                    "autoplay",
+                    "0"
+                );
 
                 const previewURL = embedURL.href;
 
-                embedURL.searchParams.set("autoplay", "1");
+
+                embedURL.searchParams.set(
+                    "autoplay",
+                    "1"
+                );
 
                 return {
 
@@ -609,7 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     preview: previewURL,
 
-                    original: parsedURL.href
+                    original: url.href
 
                 };
 
@@ -619,33 +728,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         /* =================================
-           LOCAL & HOSTED VIDEO FILES
-        ================================= */
-
-        if (/\.(mp4|webm|ogv)$/i.test(pathname)) {
-
-            return {
-
-                type: "local",
-
-                src: parsedURL.href,
-
-                original: parsedURL.href
-
-            };
-
-        }
-
-
-        /* =================================
-           OTHER PLATFORMS
+           OTHER EXTERNAL PLATFORMS
         ================================= */
 
         return {
 
             type: "external",
 
-            original: parsedURL.href
+            platform,
+
+            original: url.href
 
         };
 
@@ -653,8 +745,130 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       09. ORIGINAL PUBLICATION LINKS
+       11. HYBRID PROJECT CONFIGURATION
     ===================================== */
+
+    function getProjectConfig(card) {
+
+        const videoValue =
+            (card.dataset.video || "").trim();
+
+        const linkValue =
+            (card.dataset.link || "").trim();
+
+        const title =
+            card.dataset.title || "Project video";
+
+        const views =
+            (card.dataset.views || "").trim();
+
+
+        /* Analyze both independent sources */
+
+        const videoSource =
+            getVideoSource(videoValue);
+
+        const linkSource =
+            getVideoSource(linkValue);
+
+
+        /*
+           Priority 1: direct video file.
+           Priority 2: embedded video.
+           Priority 3: external publication.
+        */
+
+        let source = null;
+
+        if (videoSource?.type === "local") {
+
+            source = videoSource;
+
+        } else if (
+            videoSource &&
+            videoSource.type !== "external"
+        ) {
+
+            source = videoSource;
+
+        } else if (linkSource) {
+
+            source = linkSource;
+
+        } else if (videoSource) {
+
+            source = videoSource;
+
+        }
+
+
+        /*
+           The publication link is independent
+           from the selected video source.
+
+           This also supports the previous HTML
+           where social URLs were in data-video.
+        */
+
+        const originalURL =
+
+            safeURL(linkValue) ||
+
+            (
+                videoSource?.type !== "local"
+                    ? safeURL(videoValue)
+                    : null
+            );
+
+
+        return {
+
+            title,
+
+            views,
+
+            source,
+
+            linkSource,
+
+            originalURL,
+
+            platform:
+                originalURL
+                    ? getPlatform(originalURL)
+                    : null
+
+        };
+
+    }
+
+
+    /* =====================================
+       12. ORIGINAL PUBLICATION LINK
+    ===================================== */
+
+    function getPlatformLabel(platform) {
+
+        const labels = {
+
+            instagram: "Instagram",
+
+            youtube: "YouTube",
+
+            vimeo: "Vimeo",
+
+            tiktok: "TikTok",
+
+            facebook: "Facebook",
+
+            linkedin: "LinkedIn"
+
+        };
+
+        return labels[platform] || null;
+
+    }
+
 
     function createExternalLink(url, text) {
 
@@ -675,9 +889,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function addOriginalLink(card, source) {
-
-        if (!source || source.type === "local") return;
+    function addOriginalLink(card, config) {
 
         const projectInfo = card
             .closest(".project-card")
@@ -685,36 +897,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!projectInfo) return;
 
+
         projectInfo
             .querySelector(".inline-video-link")
             ?.remove();
 
 
-        let label = "View original post ↗";
+        if (!config.originalURL) return;
 
 
-        if (source.type === "instagram") {
+        const platformName =
+            getPlatformLabel(config.platform);
 
-            label = "View on Instagram ↗";
+        const label = platformName
 
-        }
+            ? `View on ${platformName} ↗`
 
-        if (source.type === "youtube") {
-
-            label = "View on YouTube ↗";
-
-        }
-
-        if (source.type === "vimeo") {
-
-            label = "View on Vimeo ↗";
-
-        }
+            : "View original post ↗";
 
 
         const link = createExternalLink(
-            source.original,
+
+            config.originalURL.href,
+
             label
+
         );
 
         projectInfo.appendChild(link);
@@ -723,13 +930,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       10. SOCIAL MEDIA METRICS
+       13. SOCIAL MEDIA METRICS
     ===================================== */
 
-    function addProjectMetrics(card, source) {
-
-        const views =
-            (card.dataset.views || "").trim();
+    function addProjectMetrics(card, config) {
 
         const projectInfo = card
             .closest(".project-card")
@@ -737,13 +941,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!projectInfo) return;
 
+
         projectInfo
             .querySelector(".project-metrics")
             ?.remove();
 
-        if (!views) return;
 
-        if (!source || source.type === "local") return;
+        /*
+           Metrics belong to the publication,
+           not to the MP4 playback source.
+        */
+
+        if (!config.views || !config.originalURL) {
+
+            return;
+
+        }
 
 
         const metrics =
@@ -774,7 +987,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.createElement("span");
 
         const normalizedViews =
-            views.replace(/\s+views$/i, "");
+            config.views.replace(/\s+views$/i, "");
 
         viewsText.textContent =
             `${normalizedViews} views`;
@@ -790,7 +1003,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       11. PROJECT PLACEHOLDERS
+       14. PROJECT PLACEHOLDERS
     ===================================== */
 
     function setPlaceholder(card, message) {
@@ -798,22 +1011,39 @@ document.addEventListener("DOMContentLoaded", () => {
         const placeholder =
             card.querySelector(".project-placeholder");
 
-        if (placeholder) {
+        if (!placeholder) return;
 
-            placeholder.textContent = message;
+        placeholder.textContent = message;
 
-            if (message) {
 
-                placeholder.removeAttribute("aria-hidden");
+        if (message) {
 
-            } else {
+            placeholder.removeAttribute("aria-hidden");
 
-                placeholder.setAttribute(
-                    "aria-hidden",
-                    "true"
-                );
+        } else {
 
-            }
+            placeholder.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+        }
+
+    }
+
+
+    function setEmptyProject(card, message) {
+
+        card.classList.add("is-empty");
+
+        setPlaceholder(card, message);
+
+        const playButton =
+            card.querySelector(".play-button");
+
+        if (playButton) {
+
+            playButton.disabled = true;
 
         }
 
@@ -821,7 +1051,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       12. CREATE VIDEO ELEMENT
+       15. CREATE LOCAL VIDEO
     ===================================== */
 
     function createLocalVideo(source, title, card) {
@@ -829,21 +1059,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const video = document.createElement("video");
 
         video.controls = false;
-
         video.autoplay = false;
 
         video.muted = true;
-
         video.defaultMuted = true;
 
         video.loop = false;
-
         video.playsInline = true;
 
-        video.preload = "auto";
+        video.preload = "metadata";
 
         video.disablePictureInPicture = true;
-
         video.disableRemotePlayback = true;
 
         video.setAttribute("playsinline", "");
@@ -868,37 +1094,64 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        /* Handle loading errors */
+        /* Show video when its first frame is ready */
+
+        video.addEventListener("loadeddata", () => {
+
+            if (!card.contains(video)) return;
+
+            card.classList.add("has-preview");
+
+        });
+
+
+        /* Handle unavailable local videos */
 
         video.addEventListener("error", () => {
 
             if (!card.contains(video)) return;
 
-            if (card.classList.contains("is-playing")) {
-
-                showVideoError(
-                    card,
-                    "This video could not be loaded."
-                );
-
-            } else {
-
-                stopPreview(card);
-
-                card.querySelector(".project-preview")?.remove();
-
-                card.classList.remove("has-preview");
-
-                setPlaceholder(
-                    card,
-                    "Video unavailable"
-                );
-
-                playShowreel();
-
-            }
+            handleLocalVideoError(card);
 
         });
+
+
+        /*
+           Request a first frame near the beginning
+           when metadata alone has not supplied one.
+        */
+
+        video.addEventListener(
+            "loadedmetadata",
+            () => {
+
+                if (!card.contains(video)) return;
+
+                if (
+                    !card.classList.contains("is-playing") &&
+                    activePreview !== card &&
+                    video.readyState < 2 &&
+                    video.duration > 0
+                ) {
+
+                    try {
+
+                        video.currentTime = Math.min(
+                            0.1,
+                            video.duration / 2
+                        );
+
+                    } catch {
+
+                        // Browser may restrict seeking.
+
+                    }
+
+                }
+
+            },
+            { once: true }
+        );
 
 
         video.src = source.src;
@@ -909,7 +1162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       13. CREATE EMBEDDED PLAYER
+       16. CREATE EMBEDDED PLAYER
     ===================================== */
 
     function createIframe(source, title, preview = false) {
@@ -918,11 +1171,10 @@ document.addEventListener("DOMContentLoaded", () => {
             document.createElement("iframe");
 
         iframe.src =
-            preview
-                ? source.preview
-                : source.src;
+            preview ? source.preview : source.src;
 
-        iframe.title = title;
+        iframe.title =
+            preview ? `${title} preview` : title;
 
         iframe.loading =
             preview ? "lazy" : "eager";
@@ -947,6 +1199,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 "true"
             );
 
+            iframe.setAttribute(
+                "inert",
+                ""
+            );
+
         }
 
         return iframe;
@@ -955,12 +1212,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       14. CREATE PROJECT PREVIEW
+       17. CREATE PROJECT PREVIEW
     ===================================== */
 
     function createPreview(card) {
 
-        if (!card) return null;
+        if (!card || !isProjectVisible(card)) return null;
 
         if (card.classList.contains("is-playing")) {
 
@@ -968,8 +1225,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-
-        /* Avoid duplicate players */
 
         const existingPreview =
             card.querySelector(".project-preview");
@@ -981,10 +1236,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        const source = projectSources.get(card);
+        const config =
+            projectSources.get(card);
 
-        const title =
-            card.dataset.title || "Project video";
+        const source = config?.source;
 
         if (!source) return null;
 
@@ -996,34 +1251,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
         preview.className = "project-preview";
 
+        preview.setAttribute("aria-hidden", "true");
 
-        /* MP4 / WEBM */
+
+        /* =================================
+           LOCAL VIDEO PREVIEW
+        ================================= */
 
         if (source.type === "local") {
 
             const video = createLocalVideo(
+
                 source,
-                title,
+
+                config.title,
+
                 card
+
             );
+
+            video.tabIndex = -1;
 
             preview.appendChild(video);
 
             card.prepend(preview);
 
-            video.addEventListener(
-                "loadeddata",
-                () => {
-
-                    if (card.contains(video)) {
-
-                        card.classList.add("has-preview");
-
-                    }
-
-                },
-                { once: true }
-            );
 
             if (video.readyState >= 2) {
 
@@ -1034,14 +1286,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        /* Instagram / YouTube / Vimeo */
+        /* =================================
+           SOCIAL PLATFORM PREVIEW
+        ================================= */
 
         else if (source.preview) {
 
             const iframe = createIframe(
+
                 source,
-                title,
+
+                config.title,
+
                 true
+
             );
 
             preview.appendChild(iframe);
@@ -1063,12 +1321,63 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       15. STOP VIDEO PREVIEW
+       18. REMOVE PROJECT PREVIEW
+    ===================================== */
+
+    function removePreview(card) {
+
+        const preview =
+            card.querySelector(".project-preview");
+
+        if (!preview) return;
+
+
+        const video =
+            preview.querySelector("video");
+
+        if (video) {
+
+            video.pause();
+
+            preview.remove();
+
+            video.removeAttribute("src");
+
+            video.load();
+
+        } else {
+
+            preview.remove();
+
+        }
+
+        card.classList.remove("has-preview");
+
+    }
+
+
+    function removeEmbeddedPreview(card) {
+
+        const preview =
+            card.querySelector(".project-preview");
+
+        if (preview?.querySelector("iframe")) {
+
+            removePreview(card);
+
+        }
+
+    }
+
+
+    /* =====================================
+       19. STOP HOVER PREVIEW
     ===================================== */
 
     function stopPreview(card) {
 
         if (!card) return;
+
 
         const video =
             card.querySelector(".project-preview video");
@@ -1082,6 +1391,7 @@ document.addEventListener("DOMContentLoaded", () => {
             video.loop = false;
 
         }
+
 
         card.classList.remove("is-previewing");
 
@@ -1107,7 +1417,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       16. HOVER TO PLAY
+       20. HOVER TO PLAY
     ===================================== */
 
     function startPreview(card) {
@@ -1120,17 +1430,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (activeProject) return;
 
-        if (card.closest(".project-group")?.hidden) return;
+        if (!isProjectVisible(card)) return;
+
+        if (card.classList.contains("is-empty")) return;
 
         if (card.classList.contains("is-playing")) return;
 
 
-        const source = projectSources.get(card);
+        const config =
+            projectSources.get(card);
 
 
-        /* Hover playback only for direct videos */
+        /*
+           Hover to Play is only available
+           for direct video files.
+        */
 
-        if (!source || source.type !== "local") return;
+        if (config?.source?.type !== "local") {
+
+            return;
+
+        }
 
 
         const preview = createPreview(card);
@@ -1141,8 +1461,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!video) return;
 
 
-        /* Stop previous preview */
-
         stopActivePreview();
 
         pauseShowreel();
@@ -1151,6 +1469,7 @@ document.addEventListener("DOMContentLoaded", () => {
         activePreview = card;
 
         card.classList.add("is-previewing");
+
 
         video.muted = true;
 
@@ -1161,10 +1480,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         video.play().catch(() => {
 
-            if (
-                activePreview === card &&
-                card.classList.contains("is-previewing")
-            ) {
+            if (activePreview === card) {
 
                 stopPreview(card);
 
@@ -1178,21 +1494,111 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       17. REMOVE EMBEDDED PREVIEW
+       21. HANDLE LOCAL VIDEO ERROR
     ===================================== */
 
-    function removeEmbeddedPreview(card) {
+    function handleLocalVideoError(card) {
 
-        const preview =
-            card.querySelector(".project-preview");
+        const config =
+            projectSources.get(card);
 
-        if (!preview) return;
+        if (!config) return;
 
-        if (preview.querySelector("iframe")) {
 
-            preview.remove();
+        const wasPlaying =
+            activeProject === card;
 
-            card.classList.remove("has-preview");
+
+        stopPreview(card);
+
+        removePreview(card);
+
+
+        const player =
+            card.querySelector(".inline-player");
+
+        const video =
+            player?.querySelector("video");
+
+        if (video) {
+
+            video.pause();
+
+        }
+
+
+        player?.remove();
+
+        card.classList.remove("has-preview");
+
+
+        /*
+           If the local file fails, use the
+           original social publication instead.
+        */
+
+        if (
+            config.linkSource &&
+            config.linkSource.type !== "local"
+        ) {
+
+            config.source = config.linkSource;
+
+
+            if (wasPlaying) {
+
+                card.querySelector(
+                    ".reset-video-button"
+                )?.remove();
+
+                card.classList.remove("is-playing");
+
+                activeProject = null;
+
+                playProject(card);
+
+            } else {
+
+                setPlaceholder(
+                    card,
+                    "Loading original video..."
+                );
+
+                createPreview(card);
+
+                playShowreel();
+
+            }
+
+            return;
+
+        }
+
+
+        /* No alternative source available */
+
+        config.source = null;
+
+        if (wasPlaying) {
+
+            showVideoError(
+
+                card,
+
+                "This video could not be loaded.",
+
+                config.originalURL?.href
+
+            );
+
+        } else {
+
+            setEmptyProject(
+                card,
+                "Video unavailable"
+            );
+
+            playShowreel();
 
         }
 
@@ -1200,16 +1606,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       18. RESET PROJECT
+       22. RESET PROJECT
     ===================================== */
 
     function resetProject(
+
         card,
+
         restoreFocus = false,
+
         restorePreview = true
+
     ) {
 
         if (!card) return;
+
 
         const player =
             card.querySelector(".inline-player");
@@ -1218,7 +1629,7 @@ document.addEventListener("DOMContentLoaded", () => {
             player?.querySelector("video");
 
 
-        /* Restore local video as preview */
+        /* Return the MP4 to its preview */
 
         if (video) {
 
@@ -1230,19 +1641,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             video.loop = false;
 
+            video.tabIndex = -1;
+
+
             try {
 
                 video.currentTime = 0;
 
-            } catch (error) {
+            } catch {
 
-                // Metadata may not be loaded.
+                // Video metadata may not be ready.
 
             }
 
 
             let preview =
                 card.querySelector(".project-preview");
+
 
             if (!preview) {
 
@@ -1251,13 +1666,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 preview.className = "project-preview";
 
+                preview.setAttribute(
+                    "aria-hidden",
+                    "true"
+                );
+
                 card.prepend(preview);
 
             }
 
+
             preview.appendChild(video);
 
-            card.classList.add("has-preview");
+            card.classList.toggle(
+                "has-preview",
+                video.readyState >= 2
+            );
 
         }
 
@@ -1272,8 +1696,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         card.classList.remove(
+
             "is-playing",
+
             "is-previewing"
+
         );
 
 
@@ -1284,53 +1711,84 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        /* Restore embedded preview when needed */
+        const config =
+            projectSources.get(card);
 
-        if (
+
+        if (!config?.source) {
+
+            setEmptyProject(
+                card,
+                "Video unavailable"
+            );
+
+        } else if (
             restorePreview &&
-            !card.closest(".project-group")?.hidden
+            isProjectVisible(card)
         ) {
 
             createPreview(card);
 
+        } else if (
+            !restorePreview &&
+            config.source.type !== "local"
+        ) {
+
+            removeEmbeddedPreview(card);
+
+            setPlaceholder(
+                card,
+                "Play video"
+            );
+
         }
 
 
-        /* Keyboard accessibility */
+        /* Restore keyboard focus */
 
         if (restoreFocus) {
 
-            card.querySelector(".play-button")?.focus({
+            const focusTarget = config?.source
+
+                ? card.querySelector(".play-button")
+
+                : card.closest(".project-card")
+                    ?.querySelector(".inline-video-link");
+
+            focusTarget?.focus({
                 preventScroll: true
             });
 
         }
 
 
-        /* Notify animations.js */
+        /* Notify GSAP */
 
-        document.dispatchEvent(
+        emitEvent(
 
-            new CustomEvent(
-                "portfolio:video-reset",
-                {
-                    detail: { card }
-                }
-            )
+            "portfolio:video-reset",
+
+            { card }
 
         );
 
     }
 
 
-    function stopActiveProject(restorePreview = true) {
+    function stopActiveProject(
+        restorePreview = true
+    ) {
 
         if (activeProject) {
 
             resetProject(
+
                 activeProject,
+
                 false,
+
                 restorePreview
+
             );
 
         }
@@ -1339,7 +1797,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       19. RESET BUTTON
+       23. RESET VIDEO BUTTON
     ===================================== */
 
     function createResetButton(card) {
@@ -1356,8 +1814,11 @@ document.addEventListener("DOMContentLoaded", () => {
         button.title = "Return to preview";
 
         button.setAttribute(
+
             "aria-label",
+
             "Close player and restore preview"
+
         );
 
 
@@ -1377,7 +1838,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       20. VIDEO ERROR
+       24. VIDEO ERROR / EXTERNAL SOURCE
     ===================================== */
 
     function showVideoError(card, message, url = null) {
@@ -1406,7 +1867,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         errorBox.className = "video-error";
 
-        errorBox.setAttribute("role", "status");
+        errorBox.setAttribute(
+            "role",
+            "status"
+        );
 
 
         const text =
@@ -1419,16 +1883,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (url) {
 
-            errorBox.appendChild(
+            const externalURL = safeURL(url);
 
-                createExternalLink(
-                    url,
-                    "View original video ↗"
-                )
+            if (externalURL) {
 
-            );
+                const platformName = getPlatformLabel(
+                    getPlatform(externalURL)
+                );
+
+                const label = platformName
+
+                    ? `View on ${platformName} ↗`
+
+                    : "View original video ↗";
+
+
+                errorBox.appendChild(
+
+                    createExternalLink(
+
+                        externalURL.href,
+
+                        label
+
+                    )
+
+                );
+
+            }
 
         }
+
 
         card.appendChild(errorBox);
 
@@ -1436,7 +1921,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       21. PLAY PROJECT INLINE
+       25. PLAY PROJECT INLINE
     ===================================== */
 
     function playProject(card) {
@@ -1447,42 +1932,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (card.classList.contains("is-empty")) return;
 
+        if (!isProjectVisible(card)) return;
 
-        const source = projectSources.get(card);
 
-        const title =
-            card.dataset.title || "Project video";
+        const config =
+            projectSources.get(card);
+
+        const source =
+            config?.source;
 
         if (!source) return;
 
 
-        /* Stop previous videos */
+        /* Stop previous playback */
 
         stopActivePreview();
 
-        stopActiveProject();
+        stopActiveProject(false);
 
         pauseShowreel();
 
 
-        /* Prepare player */
+        /* Create the active player */
 
         const player =
             document.createElement("div");
 
         player.className = "inline-player";
 
-
         let localVideo = null;
 
 
         /* =================================
-           LOCAL VIDEO
+           LOCAL MP4 / WEBM
         ================================= */
 
         if (source.type === "local") {
 
             const preview = createPreview(card);
+
+
+            /*
+               Reuse the existing video element.
+               Avoid loading a second video.
+            */
 
             localVideo =
                 preview?.querySelector("video");
@@ -1490,12 +1983,17 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!localVideo) {
 
                 localVideo = createLocalVideo(
+
                     source,
-                    title,
+
+                    config.title,
+
                     card
+
                 );
 
             }
+
 
             localVideo.pause();
 
@@ -1505,33 +2003,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
             localVideo.muted = false;
 
+            localVideo.removeAttribute("tabindex");
 
-            /* Move video instead of loading it again */
+
+            /* Start the full video from the beginning */
+
+            try {
+
+                localVideo.currentTime = 0;
+
+            } catch {
+
+                // Metadata may not be available yet.
+
+            }
+
 
             player.appendChild(localVideo);
+
+            preview?.remove();
 
         }
 
 
         /* =================================
-           EMBEDDED VIDEOS
+           INSTAGRAM / YOUTUBE / VIMEO
         ================================= */
 
-        else if (
-
-            source.type === "instagram" ||
-
-            source.type === "youtube" ||
-
-            source.type === "vimeo"
-
-        ) {
+        else if (source.src && source.preview) {
 
             removeEmbeddedPreview(card);
 
             const iframe = createIframe(
+
                 source,
-                title
+
+                config.title
+
             );
 
             player.appendChild(iframe);
@@ -1552,14 +2060,19 @@ document.addEventListener("DOMContentLoaded", () => {
             createResetButton(card);
 
 
-        /* External platform */
+        /* External platforms without an embed */
 
         if (source.type === "external") {
 
             showVideoError(
+
                 card,
-                "This video is available on an external platform.",
+
+                "Watch this video on its original platform.",
+
+                config.originalURL?.href ||
                 source.original
+
             );
 
         } else {
@@ -1572,14 +2085,16 @@ document.addEventListener("DOMContentLoaded", () => {
         card.appendChild(resetButton);
 
 
-        /* Start video with sound */
+        /* Start the local video with sound */
 
         if (localVideo) {
 
             localVideo.play().catch(() => {
 
-                // Native controls remain available
-                // if autoplay with sound is blocked.
+                /*
+                   Native controls remain available
+                   if playback is blocked.
+                */
 
             });
 
@@ -1588,132 +2103,108 @@ document.addEventListener("DOMContentLoaded", () => {
 
         /* Notify animations.js */
 
-        document.dispatchEvent(
+        emitEvent(
 
-            new CustomEvent(
-                "portfolio:video-play",
-                {
-                    detail: {
+            "portfolio:video-play",
 
-                        card,
+            {
 
-                        player,
+                card,
 
-                        source
+                player,
 
-                    }
-                }
-            )
+                source
+
+            }
 
         );
 
 
         resetButton.focus({
+
             preventScroll: true
+
         });
 
     }
 
 
     /* =====================================
-       22. INITIALIZE PROJECT CARDS
+       26. INITIALIZE PROJECT CARDS
     ===================================== */
 
     projectCards.forEach(card => {
 
-        const videoURL =
-            (card.dataset.video || "").trim();
+        const config =
+            getProjectConfig(card);
+
+        projectSources.set(card, config);
 
 
-        /* Empty project */
+        /* Metrics and links are independent */
 
-        if (!videoURL) {
+        addProjectMetrics(card, config);
 
-            card.classList.add("is-empty");
+        addOriginalLink(card, config);
 
-            setPlaceholder(
+
+        /* Empty projects */
+
+        if (!config.source) {
+
+            const hasValue =
+
+                (card.dataset.video || "").trim() ||
+
+                (card.dataset.link || "").trim();
+
+
+            setEmptyProject(
+
                 card,
-                "Coming soon"
+
+                hasValue
+                    ? "Video unavailable"
+                    : "Coming soon"
+
             );
-
-            const playButton =
-                card.querySelector(".play-button");
-
-            if (playButton) {
-
-                playButton.disabled = true;
-
-            }
 
             return;
 
         }
 
 
-        try {
+        /* Initial placeholder */
 
-            const source = getVideoSource(videoURL);
+        if (config.source.type === "external") {
 
-            projectSources.set(card, source);
-
-
-            /* Add real metrics */
-
-            addProjectMetrics(card, source);
-
-
-            /* Permanent original post link */
-
-            addOriginalLink(card, source);
-
-
-            /* Initial loading message */
-
-            if (source.type === "external") {
-
-                setPlaceholder(
-                    card,
-                    "View original video"
-                );
-
-            } else {
-
-                setPlaceholder(
-                    card,
-                    "Loading video..."
-                );
-
-            }
-
-        } catch (error) {
-
-            console.warn(
-                "Invalid project video URL:",
-                videoURL
-            );
-
-            card.classList.add("is-empty");
+            const platformName =
+                getPlatformLabel(config.platform);
 
             setPlaceholder(
+
                 card,
-                "Video unavailable"
+
+                platformName
+                    ? `View on ${platformName}`
+                    : "View original video"
+
             );
 
-            const playButton =
-                card.querySelector(".play-button");
+        } else {
 
-            if (playButton) {
+            setPlaceholder(
 
-                playButton.disabled = true;
+                card,
 
-            }
+                "Loading video..."
 
-            return;
+            );
 
         }
 
 
-        /* Mouse hover */
+        /* Hover interaction */
 
         card.addEventListener("mouseenter", () => {
 
@@ -1721,8 +2212,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-
-        /* Stop preview */
 
         card.addEventListener("mouseleave", () => {
 
@@ -1733,7 +2222,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        /* Click / mobile tap */
+        /* Click / Mobile tap / Keyboard */
 
         card.addEventListener("click", event => {
 
@@ -1741,11 +2230,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 card.classList.contains("is-playing")
             ) return;
 
+
             if (
                 event.target.closest(
-                    "video, iframe, a, .reset-video-button"
+                    "a, .reset-video-button"
                 )
             ) return;
+
 
             playProject(card);
 
@@ -1755,11 +2246,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       23. LAZY LOADING
+       27. LAZY LOADING
     ===================================== */
-
-    let previewObserver = null;
-
 
     if ("IntersectionObserver" in window) {
 
@@ -1773,9 +2261,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         if (!entry.isIntersecting) return;
 
-                        if (
-                            card.closest(".project-group")?.hidden
-                        ) return;
+                        if (document.hidden) return;
+
+                        if (!isProjectVisible(card)) return;
 
                         createPreview(card);
 
@@ -1784,44 +2272,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
                 {
                     rootMargin: "200px 0px",
+
                     threshold: 0
                 }
             );
 
-        projectCards.forEach(card => {
-
-            if (!card.classList.contains("is-empty")) {
-
-                previewObserver.observe(card);
-
-            }
-
-        });
-
     }
 
 
-    /* =====================================
-       24. LOAD VISIBLE CATEGORY
-    ===================================== */
-
     function loadVisibleProjects() {
+
+        if (document.hidden) return;
+
 
         projectCards.forEach(card => {
 
-            const group =
-                card.closest(".project-group");
-
-            if (group?.hidden) return;
+            if (!isProjectVisible(card)) return;
 
             if (card.classList.contains("is-empty")) return;
 
 
             if (previewObserver) {
-
-                /*
-                   Observe again after changing categories.
-                */
 
                 previewObserver.unobserve(card);
 
@@ -1839,7 +2310,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       25. CATEGORY FILTERS
+       28. CATEGORY FILTERS
     ===================================== */
 
     function filterProjects(category, animate = true) {
@@ -1854,10 +2325,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             });
 
+
         if (!validCategory) return;
 
 
-        /* Stop all active playback */
+        /* Stop active playback */
 
         stopActivePreview();
 
@@ -1867,7 +2339,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentFilter = category;
 
 
-        /* Update buttons */
+        /* Update selected filter */
 
         filterButtons.forEach(button => {
 
@@ -1875,19 +2347,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.dataset.filter === category;
 
             button.classList.toggle(
+
                 "active",
+
                 isActive
+
             );
 
             button.setAttribute(
+
                 "aria-pressed",
+
                 String(isActive)
+
             );
 
         });
 
 
-        /* Update project groups */
+        /* Show or hide project groups */
 
         projectGroups.forEach(group => {
 
@@ -1900,17 +2378,31 @@ document.addEventListener("DOMContentLoaded", () => {
             group.hidden = !isVisible;
 
 
-            /* Stop hidden videos */
-
             if (!isVisible) {
 
-                group
-                    .querySelectorAll(".project-media")
+                group.querySelectorAll(".project-media")
                     .forEach(card => {
 
                         stopPreview(card);
 
-                        removeEmbeddedPreview(card);
+                        previewObserver?.unobserve(card);
+
+                        removePreview(card);
+
+                        const config =
+                            projectSources.get(card);
+
+                        if (
+                            config?.source &&
+                            config.source.type !== "external"
+                        ) {
+
+                            setPlaceholder(
+                                card,
+                                "Loading video..."
+                            );
+
+                        }
 
                     });
 
@@ -1918,8 +2410,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-
-        /* Visible groups */
 
         const visibleGroups =
             Array.from(projectGroups).filter(group => {
@@ -1929,29 +2419,26 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
 
-        /* Load previews */
+        /* Load the new category */
 
         loadVisibleProjects();
 
 
-        /* Notify animations.js */
+        /* Notify GSAP */
 
         if (animate) {
 
-            document.dispatchEvent(
+            emitEvent(
 
-                new CustomEvent(
-                    "portfolio:filter-change",
-                    {
-                        detail: {
+                "portfolio:filter-change",
 
-                            category: currentFilter,
+                {
 
-                            groups: visibleGroups
+                    category: currentFilter,
 
-                        }
-                    }
-                )
+                    groups: visibleGroups
+
+                }
 
             );
 
@@ -1964,7 +2451,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       26. FILTER BUTTON EVENTS
+       29. FILTER BUTTON EVENTS
     ===================================== */
 
     filterButtons.forEach(button => {
@@ -1994,13 +2481,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             "short-form";
 
+
         filterProjects(initialFilter, false);
+
+    } else {
+
+        loadVisibleProjects();
 
     }
 
 
     /* =====================================
-       27. STOP VIDEOS OUTSIDE VIEWPORT
+       30. STOP VIDEOS OUTSIDE VIEWPORT
     ===================================== */
 
     if ("IntersectionObserver" in window) {
@@ -2011,12 +2503,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     entries.forEach(entry => {
 
-                        if (entry.isIntersecting) return;
-
                         const card = entry.target;
 
 
-                        /* Stop hover preview */
+                        if (entry.isIntersecting) {
+
+                            if (
+                                !document.hidden &&
+                                isProjectVisible(card)
+                            ) {
+
+                                createPreview(card);
+
+                            }
+
+                            return;
+
+                        }
+
+
+                        /* Stop hover playback */
 
                         if (activePreview === card) {
 
@@ -2025,14 +2531,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
 
 
-                        /* Stop active player */
+                        /* Stop active video */
 
                         if (activeProject === card) {
 
                             resetProject(
+
                                 card,
+
                                 false,
+
                                 false
+
                             );
 
                         }
@@ -2047,6 +2557,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             );
 
+
         projectCards.forEach(card => {
 
             projectObserver.observe(card);
@@ -2057,7 +2568,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       28. BROWSER TAB VISIBILITY
+       31. BROWSER TAB VISIBILITY
     ===================================== */
 
     document.addEventListener(
@@ -2073,7 +2584,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 stopActiveProject(false);
 
 
-                /* Stop embedded previews */
+                /* Stop external embedded previews */
 
                 projectCards.forEach(card => {
 
@@ -2094,7 +2605,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       29. REDUCED MOTION
+       32. REDUCED MOTION
     ===================================== */
 
     motionPreference.addEventListener(
@@ -2120,7 +2631,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       30. HOVER PREFERENCE CHANGES
+       33. HOVER PREFERENCE
     ===================================== */
 
     hoverPreference.addEventListener(
@@ -2140,22 +2651,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       31. KEYBOARD CONTROLS
+       34. KEYBOARD CONTROLS
     ===================================== */
 
     document.addEventListener("keydown", event => {
 
-        if (
-            event.key === "Escape" &&
-            activeProject
-        ) {
+        if (event.key !== "Escape") return;
 
-            resetProject(
-                activeProject,
-                true
-            );
+
+        /* Close active project */
+
+        if (activeProject) {
+
+            resetProject(activeProject, true);
 
             playShowreel();
+
+            return;
+
+        }
+
+
+        /* Stop hover preview */
+
+        if (activePreview) {
+
+            stopActivePreview();
+
+            playShowreel();
+
+            return;
+
+        }
+
+
+        /* Close mobile menu */
+
+        if (navLinks?.classList.contains("active")) {
+
+            setMenu(false);
+
+            menuToggle?.focus();
 
         }
 
@@ -2163,7 +2699,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       32. LUCIDE ICONS
+       35. LUCIDE ICONS
     ===================================== */
 
     if (
@@ -2186,7 +2722,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       33. CURRENT YEAR
+       36. CURRENT YEAR
     ===================================== */
 
     const currentYear =
@@ -2201,11 +2737,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       34. INITIALIZATION COMPLETE
+       37. INITIALIZATION COMPLETE
     ===================================== */
 
     console.log(
-        "Portfolio initialized successfully."
+
+        "Portfolio initialized successfully.",
+
+        "Hybrid video gallery enabled."
+
     );
 
 });
