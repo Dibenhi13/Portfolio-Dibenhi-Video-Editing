@@ -1,0 +1,1664 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Dibenhi Garza — Creative Video Editor and Visual Storyteller.">
+
+    <meta name="theme-color" content="#111111">
+
+    <title>Dibenhi Garza — Video Editor</title>
+
+    <!-- Google Fonts -->
+
+    <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/video-gallery.css">
+
+</head>
+
+<body>
+
+    <!-- ==================================
+         NAVIGATION
+    =================================== -->
+
+    <header class="header" id="header">
+
+        <nav class="navbar" aria-label="Main navigation">
+
+            <a href="#home" class="logo">
+                dibenhi.
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+
+                <li><a href="#work">Work</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#contact">Contact</a></li>
+
+            </ul>
+
+            <a href="#contact" class="nav-cta">
+                Let's Talk ↗
+            </a>
+
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menu-toggle"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="nav-links">
+
+                <span></span>
+                <span></span>
+
+            </button>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- ==================================
+             FULLSCREEN HERO
+        =================================== -->
+
+        <section class="hero" id="home">
+
+            <div class="hero-background">
+
+                <video
+                    id="showreel-video"
+                    class="hero-video"
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    aria-label="Portfolio showreel">
+
+                    <source
+                        src="assets/videos/S65_-06 Holiday + Peppermint Baking Confetti, 16-9.mp4"
+                        type="video/mp4">
+
+                </video>
+
+            </div>
+
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+
+                <p class="hero-name">
+                    Hi, I'm Dibenhi Garza.
+                </p>
+
+                <h1 class="hero-title">
+
+                    <span class="title-line">
+                        VIDEO
+                    </span>
+
+                    <span class="title-line accent">
+                        EDITOR.
+                    </span>
+
+                </h1>
+
+                <div class="hero-text-row">
+
+                    <p class="hero-description">
+                        Creative editing and visual storytelling
+                        for brands, creators and digital audiences.
+                    </p>
+
+                    <div class="hero-links">
+
+                        <a href="#work" class="text-link">
+                            Explore my work ↓
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="hero-footer">
+
+                <div class="availability">
+
+                    <span class="status-dot"></span>
+
+                    Available for work
+
+                </div>
+
+                <span class="hero-location">
+                    Based in Mexico · Working worldwide
+                </span>
+
+                <div class="showreel-controls">
+
+                    <button
+                        type="button"
+                        class="playback-toggle"
+                        id="playback-toggle"
+                        aria-label="Play showreel">
+
+                        Play
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="sound-toggle"
+                        id="sound-toggle"
+                        aria-pressed="false"
+                        aria-label="Enable showreel sound">
+
+                        Sound Off
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             01 / SELECTED WORK
+        =================================== -->
+
+        <section class="section work-intro" id="work">
+
+            <div class="section-meta">
+
+                <span>Portfolio</span>
+                <span>2026 / Selected projects</span>
+
+            </div>
+
+            <h2 class="section-title reveal">
+
+                SELECTED <span class="accent">WORK.</span>
+
+            </h2>
+
+            <p class="section-description reveal">
+
+                A selection of my work across different formats,
+                brands and creative directions.
+
+            </p>
+
+
+            <!-- ==================================
+                 WORK FILTERS
+            =================================== -->
+
+            <div class="work-filters"
+                role="group"
+                aria-label="Filter projects">
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="all"
+                    aria-pressed="false">
+
+                    All Work
+
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button active"
+                    data-filter="short-form"
+                    aria-pressed="true">
+
+                    Short-form
+
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="commercial"
+                    aria-pressed="false">
+
+                    Commercial
+
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="ugc"
+                    aria-pressed="false">
+
+                    UGC
+
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="trailers"
+                    aria-pressed="false">
+
+                    Trailers & Others
+
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="personal"
+                    aria-pressed="false">
+
+                    Personal
+
+                </button>
+
+            </div>
+
+
+            <!-- ==================================
+                 SHORT-FORM CONTENT
+            =================================== -->
+
+            <section
+                class="project-group"
+                data-category="short-form"
+                aria-label="Short-form projects">
+
+                <div class="project-grid vertical-grid">
+
+
+                    <!-- SHORT-FORM 01 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link="https://www.instagram.com/reel/DgDeRyiBifU/?utm_source=ig_web_copy_link&amp;fqnt=MzRlODBiNWFlZA==&amp;avpt=MzRlODBiNWFlZA=="
+                            data-views="44.8K"
+                            data-title="Personal Branding">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Personal Branding">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Personal Branding
+                            </span>
+
+                            <h3>Personal Branding</h3>
+
+                            <p>Storytelling / Social Media</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SHORT-FORM 02 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Educational Content">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Educational Content">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Educational Content
+                            </span>
+
+                            <h3>Educational Content</h3>
+
+                            <p>Informative / Social Media</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SHORT-FORM 03 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Creative Storytelling">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Creative Storytelling">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Creative Content
+                            </span>
+
+                            <h3>Creative Storytelling</h3>
+
+                            <p>Creative Editing / Narrative</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SHORT-FORM 04 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Interview Edit">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Interview Edit">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Interview
+                            </span>
+
+                            <h3>Interview Edit</h3>
+
+                            <p>Dialogue Editing / Storytelling</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SHORT-FORM 05 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Lifestyle Content">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Lifestyle Content">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Lifestyle
+                            </span>
+
+                            <h3>Lifestyle Content</h3>
+
+                            <p>Creative Editing / Visual Aesthetics</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SHORT-FORM 06 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Informative Reel">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Informative Reel">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Informative Content
+                            </span>
+
+                            <h3>Informative Reel</h3>
+
+                            <p>Social Media / Video Editing</p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 COMMERCIAL & ADS
+            =================================== -->
+
+            <section
+                class="project-group"
+                data-category="commercial"
+                aria-label="Commercial projects"
+                hidden>
+
+                <div class="project-grid horizontal-grid">
+
+
+                    <!-- COMMERCIAL 01 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video="assets/videos/S65_-06 Holiday + Peppermint Baking Confetti, 16-9.mp4"
+                            data-link=""
+                            data-views=""
+                            data-title="Product Showcase">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Product Showcase">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Product Promotion
+                            </span>
+
+                            <h3>Product Showcase</h3>
+
+                            <p>Commercial Editing / E-commerce</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- COMMERCIAL 02 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Paid Advertising">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Paid Advertising">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Paid Advertising
+                            </span>
+
+                            <h3>Paid Advertising</h3>
+
+                            <p>Product Storytelling / Digital Ads</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- COMMERCIAL 03 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Product Demonstration">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Product Demonstration">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Product Demonstration
+                            </span>
+
+                            <h3>Product Demonstration</h3>
+
+                            <p>E-commerce / Product Marketing</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- COMMERCIAL 04 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Brand Campaign">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Brand Campaign">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Brand Campaign
+                            </span>
+
+                            <h3>Brand Campaign</h3>
+
+                            <p>Advertising / Creative Editing</p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 UGC CONTENT
+            =================================== -->
+
+            <section
+                class="project-group"
+                data-category="ugc"
+                aria-label="UGC projects"
+                hidden>
+
+                <div class="project-grid vertical-grid">
+
+
+                    <!-- UGC 01 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Product Review">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Product Review">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                UGC / Product Review
+                            </span>
+
+                            <h3>Product Review</h3>
+
+                            <p>Organic Content / Editing</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- UGC 02 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Product Experience">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Product Experience">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                UGC / Lifestyle
+                            </span>
+
+                            <h3>Product Experience</h3>
+
+                            <p>Product Promotion / Storytelling</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- UGC 03 -->
+
+                    <article class="project-card">
+
+                        <div class="project-media vertical-media"
+
+                            data-video=""
+                            data-link=""
+                            data-views=""
+                            data-title="Creator Content">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Creator Content">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                UGC / Social Media
+                            </span>
+
+                            <h3>Creator Content</h3>
+
+                            <p>Social Media / Creative Editing</p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 TRAILERS & OTHERS
+            =================================== -->
+
+            <section
+                class="project-group"
+                data-category="trailers"
+                aria-label="Trailers and other projects"
+                hidden>
+
+                <div class="project-grid horizontal-grid">
+
+
+                    <!-- CINEMATIC TRAILER -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link="https://youtu.be/zEsiEngjb2Y?si=sqPKRwpLmn1gSBO3"
+                            data-views=""
+                            data-title="Cinematic Trailer">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Cinematic Trailer">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Cinematic Editing
+                            </span>
+
+                            <h3>Cinematic Trailer</h3>
+
+                            <p>Montage / Sound Design / Storytelling</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- BIRTHDAY VIDEO -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link="https://youtu.be/3Q05wQH9JLo"
+                            data-views=""
+                            data-title="Birthday Celebration">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Birthday Celebration">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Event & Celebration
+                            </span>
+
+                            <h3>Birthday Celebration</h3>
+
+                            <p>Event Editing / Emotional Storytelling</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- NEWS VIDEO -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link="https://youtu.be/2QLhLEo_Spc"
+                            data-views=""
+                            data-title="News Broadcast">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play News Broadcast">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                News & Editorial
+                            </span>
+
+                            <h3>News Broadcast</h3>
+
+                            <p>Informative Content / Broadcast Editing</p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- REAL ESTATE -->
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link="https://youtu.be/2VSTMJj-YJ8"
+                            data-views=""
+                            data-title="Property Showcase">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play Property Showcase">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <span class="project-category">
+                                Real Estate
+                            </span>
+
+                            <h3>Property Showcase</h3>
+
+                            <p>Property Marketing / Visual Storytelling</p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 PERSONAL PROJECT
+            =================================== -->
+
+            <section
+                class="project-group"
+                data-category="personal"
+                aria-label="Personal projects"
+                hidden>
+
+                <div class="personal-project">
+
+                    <article class="project-card">
+
+                        <div class="project-media horizontal-media"
+
+                            data-video=""
+                            data-link="https://youtu.be/lF9Lln3MxMc"
+                            data-views=""
+                            data-title="The Lost Ship">
+
+                            <span class="project-placeholder"
+                                aria-hidden="true">
+                            </span>
+
+                            <button
+                                type="button"
+                                class="play-button"
+                                aria-label="Play The Lost Ship">
+
+                                ▶
+
+                            </button>
+
+                        </div>
+
+                        <div class="project-info personal-info">
+
+                            <span class="project-category">
+                                Interactive Storytelling / 2026
+                            </span>
+
+                            <h3>The Lost Ship</h3>
+
+                            <p>
+                                An immersive interactive narrative
+                                exploring emotional communication,
+                                audiovisual storytelling and user
+                                engagement.
+                            </p>
+
+                            <p class="project-role">
+                                Audiovisual Production / Creative Direction /
+                                Interactive Narrative
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- ==================================
+             FEATURED PLATFORMS
+        =================================== -->
+
+        <section
+            class="section featured-section"
+            id="featured"
+            aria-label="Featured platforms">
+
+            <div class="section-meta">
+
+                <span>Industry Experience</span>
+                <span>Commercial & E-commerce</span>
+
+            </div>
+
+            <h2 class="featured-title reveal">
+
+                FEATURED <span class="accent">ON.</span>
+
+            </h2>
+
+            <p class="featured-description reveal">
+
+                My video edits have been featured across
+                major retail platforms.
+
+            </p>
+
+            <div class="featured-platforms">
+
+                <div class="platform-list">
+
+
+                    <!-- WALMART -->
+
+                    <div class="platform-logo">
+
+                        <span class="platform-number">01</span>
+
+                        <img
+                            src="assets/logos/walmart-white.png"
+                            alt="Walmart"
+                            loading="lazy">
+
+                    </div>
+
+
+                    <!-- AMAZON -->
+
+                    <div class="platform-logo">
+
+                        <span class="platform-number">02</span>
+
+                        <img
+                            src="assets/logos/Amazon-Logo-White-Transparent.png"
+                            alt="Amazon"
+                            loading="lazy">
+
+                    </div>
+
+
+                    <!-- TARGET -->
+
+                    <div class="platform-logo">
+
+                        <span class="platform-number">03</span>
+
+                        <img
+                            src="assets/logos/target-white.png"
+                            alt="Target"
+                            loading="lazy">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             02 / ABOUT ME
+        =================================== -->
+
+        <section class="section about-section" id="about">
+
+            <div class="section-meta">
+
+                <span>About me</span>
+                <span>The person behind the edits</span>
+
+            </div>
+
+            <h2 class="section-title reveal">
+
+                BEHIND <span class="accent">THE CUT.</span>
+
+            </h2>
+
+            <div class="about-grid">
+
+                <div class="about-image reveal">
+
+                    <img
+                        src="assets/images/profile.jpg"
+                        alt="Portrait of Dibenhi Garza"
+                        width="800"
+                        height="1000"
+                        loading="lazy">
+
+                </div>
+
+                <div class="about-content reveal">
+
+                    <h3>Hi, I'm Dibenhi!</h3>
+
+                    <p>
+                        I'm a video editor with a background in
+                        Digital Design and Interactive Media,
+                        passionate about visual storytelling,
+                        creative editing and digital content.
+                    </p>
+
+                    <p>
+                        I currently work remotely with Shadow Light
+                        Studios, managing video content for three
+                        clients across creative and educational
+                        content, product promotions, paid ads,
+                        UGC and personal branding.
+                    </p>
+
+                    <p>
+                        My edits have been featured on Walmart,
+                        Amazon and Target. My experience allows me
+                        to adapt to different creative directions,
+                        brand identities and audiences.
+                    </p>
+
+                    <p>
+                        I approach every project with curiosity,
+                        attention to detail and a passion for
+                        bringing ideas to life through motion.
+                    </p>
+
+                    <a
+                        href="assets/documents/Resume - Garza, Dibenhi 2026.pdf"
+                        class="button outline-button"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        View my resume ↗
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             03 / WHAT I DO
+        =================================== -->
+
+        <section class="section services-section" id="services">
+
+            <div class="section-meta">
+
+                <span>Expertise</span>
+                <span>Creative & Technical Skills</span>
+
+            </div>
+
+            <h2 class="section-title reveal">
+
+                WHAT <span class="accent">I DO.</span>
+
+            </h2>
+
+            <p class="section-description reveal">
+
+                Combining creativity, storytelling and technical
+                skills to bring every project to life.
+
+            </p>
+
+            <div class="services-grid">
+
+
+                <!-- SERVICE 01 -->
+
+                <article class="service-card reveal">
+
+                    <div class="service-top">
+
+                        <i data-lucide="scissors"
+                            aria-hidden="true"></i>
+
+                        <span>01</span>
+
+                    </div>
+
+                    <h3>Video Editing</h3>
+
+                    <p>
+                        Thoughtful cuts, dynamic pacing and seamless
+                        transitions that elevate every story.
+                    </p>
+
+                </article>
+
+
+                <!-- SERVICE 02 -->
+
+                <article class="service-card reveal">
+
+                    <div class="service-top">
+
+                        <i data-lucide="smartphone"
+                            aria-hidden="true"></i>
+
+                        <span>02</span>
+
+                    </div>
+
+                    <h3>Social Media Content</h3>
+
+                    <p>
+                        Engaging short-form videos designed for
+                        creators, personal brands and digital audiences.
+                    </p>
+
+                </article>
+
+
+                <!-- SERVICE 03 -->
+
+                <article class="service-card reveal">
+
+                    <div class="service-top">
+
+                        <i data-lucide="clapperboard"
+                            aria-hidden="true"></i>
+
+                        <span>03</span>
+
+                    </div>
+
+                    <h3>Commercial Editing</h3>
+
+                    <p>
+                        Product-focused content, promotional
+                        videos and compelling paid advertising.
+                    </p>
+
+                </article>
+
+
+                <!-- SERVICE 04 -->
+
+                <article class="service-card reveal">
+
+                    <div class="service-top">
+
+                        <i data-lucide="layers"
+                            aria-hidden="true"></i>
+
+                        <span>04</span>
+
+                    </div>
+
+                    <h3>Motion Graphics</h3>
+
+                    <p>
+                        Animated typography, visual effects and
+                        graphics that enhance communication.
+                    </p>
+
+                </article>
+
+
+                <!-- SERVICE 05 -->
+
+                <article class="service-card reveal">
+
+                    <div class="service-top">
+
+                        <i data-lucide="audio-lines"
+                            aria-hidden="true"></i>
+
+                        <span>05</span>
+
+                    </div>
+
+                    <h3>Sound Design</h3>
+
+                    <p>
+                        Music, sound effects and audio editing
+                        that create atmosphere and emotion.
+                    </p>
+
+                </article>
+
+
+                <!-- SERVICE 06 -->
+
+                <article class="service-card reveal">
+
+                    <div class="service-top">
+
+                        <i data-lucide="film"
+                            aria-hidden="true"></i>
+
+                        <span>06</span>
+
+                    </div>
+
+                    <h3>Visual Storytelling</h3>
+
+                    <p>
+                        Turning ideas into compelling narratives
+                        through meaningful audiovisual experiences.
+                    </p>
+
+                </article>
+
+            </div>
+
+
+            <!-- ==================================
+                 MY TOOLKIT
+            =================================== -->
+
+            <div class="tools-container reveal">
+
+                <h3>MY TOOLKIT.</h3>
+
+                <div class="tools-grid">
+
+                    <div class="tool">
+
+                        <span class="tool-icon">Pr</span>
+                        <span>Premiere Pro</span>
+
+                    </div>
+
+                    <div class="tool">
+
+                        <span class="tool-icon">Ae</span>
+                        <span>After Effects</span>
+
+                    </div>
+
+                    <div class="tool">
+
+                        <span class="tool-icon">CU</span>
+                        <span>ClickUp</span>
+
+                    </div>
+
+                    <div class="tool">
+
+                        <span class="tool-icon">Fi</span>
+                        <span>Figma</span>
+
+                    </div>
+
+                    <div class="tool">
+
+                        <span class="tool-icon">Fr</span>
+                        <span>Frame.io</span>
+
+                    </div>
+
+                    <div class="tool">
+
+                        <span class="tool-icon">AI</span>
+                        <span>Creative AI Tools</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             04 / CONTACT
+        =================================== -->
+
+        <section class="section contact-section" id="contact">
+
+            <div class="section-meta">
+
+                <span>Get in touch</span>
+
+                <span class="availability">
+
+                    <span class="status-dot"></span>
+
+                    Available for remote opportunities
+
+                </span>
+
+            </div>
+
+            <p class="contact-intro reveal">
+                Have something in mind?
+            </p>
+
+            <h2 class="contact-title reveal">
+
+                LET'S MAKE
+
+                <span class="accent">IT MOVE.</span>
+
+            </h2>
+
+            <p class="contact-description reveal">
+
+                Have a project, creative opportunity or just
+                want to connect? I'd love to hear from you.
+
+            </p>
+
+            <a
+                href="mailto:YOUR_EMAIL"
+                class="button primary-button">
+
+                Get in touch ↗
+
+            </a>
+
+            <div class="social-links">
+
+                <a
+                    href="https://www.linkedin.com/in/dibenhi-garza-239418284/"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    LinkedIn ↗
+
+                </a>
+
+                <a
+                    href="https://www.instagram.com/dibenhi02/"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    Instagram ↗
+
+                </a>
+
+                <a
+                    href="https://dibenhigarza.carrd.co/"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    Other Portfolio ↗
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================================
+         FOOTER
+    =================================== -->
+
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <a href="#home" class="footer-logo">
+                dibenhi.
+            </a>
+
+            <p>
+                © <span id="current-year">2026</span>
+                Dibenhi Garza.
+            </p>
+
+            <p>Designed & developed by me.</p>
+
+            <a href="#home" class="back-to-top">
+                Back to top ↑
+            </a>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ==================================
+         LIBRARIES
+    =================================== -->
+
+    <!-- Lucide Icons -->
+
+    <script
+        src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+        defer>
+    </script>
+
+
+    <!-- GSAP -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+        defer>
+    </script>
+
+
+    <!-- ScrollTrigger -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+        defer>
+    </script>
+
+
+    <!-- Main Functionalities -->
+
+    <script src="js/main.js" defer></script>
+
+
+    <!-- Animations -->
+
+    <script src="js/animations.js" defer></script>
+
+</body>
+
+</html>
